@@ -47,6 +47,7 @@ check("only one decimal point: 1..5 → 1.5", type(["1", ".", ".", "5"]).display
 check("2 + .5 = 2.5", type(["2", "+", ".", "5", "="]).display === "2.5");
 check("8 ÷ 0 shows an error", type(["8", "/", "0", "="]).error === true);
 check("after an error, a digit starts fresh", type(["8", "/", "0", "=", "4"]).display === "4");
+check("after an error, any key clears it", type(["8", "/", "0", "=", "+"]).error === false);
 check("± makes it negative", type(["5", "NEG"]).display === "-5");
 check("⌫ deletes the last digit", type(["1", "2", "3", "DEL"]).display === "12");
 check("AC clears everything", type(["9", "+", "AC"]).operator === null);

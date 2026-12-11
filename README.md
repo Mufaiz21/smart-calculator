@@ -21,7 +21,7 @@ A 3D calculator built with plain HTML, CSS and JavaScript. No libraries, no fram
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-27_passing-c6ff00?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-28_passing-c6ff00?style=flat-square)
 
 </div>
 
@@ -31,11 +31,13 @@ A 3D calculator built with plain HTML, CSS and JavaScript. No libraries, no fram
 
 Most beginner calculators are a grid of flat buttons. I wanted this one to feel like a real object sitting on a desk.
 
-- **Real 3D body.** The calculator is built from 16 stacked layers, so it has actual thickness when it turns.
+- **Real 3D body.** The calculator is built from 12 stacked layers, so it has actual thickness when it turns.
 - **Follows your mouse.** Move the cursor and it tilts toward you, with a light reflection that slides across the surface.
 - **Keys that press.** Every button sinks into the body when you click it, or when you type on your keyboard.
-- **A glowing LCD screen** that shows the full sum above the answer (`128 × 4.5 =`).
+- **A real LCD screen** with 7-segment digits, faint unlit segments behind them, and the full sum shown above the answer (`128 × 4.5 =`).
 - **Shakes its head at you** if you try to divide by zero.
+- **Silky smooth.** The tilt glides toward your mouse, all movement runs on the graphics card, and the animation loop sleeps when nothing moves.
+- **Fits any screen.** It scales itself down on phones, and on many Android phones it tilts as you tilt the phone.
 - **Works in the terminal too.** `node cli.js` runs a text version of the same calculator.
 
 ## 🎯 Features
@@ -74,7 +76,7 @@ With [Node.js](https://nodejs.org) installed you can also run:
 
 ```bash
 node cli.js    # the calculator in your terminal
-node test.js   # run all 27 tests
+node test.js   # run all 28 tests
 ```
 
 ## 📁 How the code is organised
@@ -87,12 +89,17 @@ smart-calculator/
 ├── keypad.js       → what happens on each key press (the calculator's "memory")
 ├── app.js          → the page: 3D layers, mouse tilt, clicks and keyboard
 ├── index.html      → structure of the calculator
-├── style.css       → the 3D look, the keys and the glowing screen
+├── style.css       → the 3D look, the keys and the LCD screen
+├── fonts/          → DSEG7, a free 7-segment calculator font (SIL Open Font License)
 ├── cli.js          → terminal version
-└── test.js         → 27 automated checks
+└── test.js         → 28 automated checks
 ```
 
 `calculator.js` and `keypad.js` never touch the web page. That's what lets the browser, the terminal version *and* the tests all share the exact same logic.
+
+## 🙏 Credits
+
+- 7-segment digits: [DSEG font](https://github.com/keshikan/DSEG) by keshikan (SIL Open Font License 1.1)
 
 ## 📚 What I learned building this
 

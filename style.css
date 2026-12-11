@@ -1,20 +1,28 @@
+/* ---------- fonts ---------- */
+/* DSEG: a free 7-segment font that looks like a real calculator display (see fonts/DSEG-LICENSE.txt) */
+@font-face {
+  font-family: "DSEG7";
+  src: url("fonts/DSEG7Classic-BoldItalic.woff2") format("woff2");
+  font-display: block;
+}
+
 /* ---------- page ---------- */
 * { box-sizing: border-box; }
 
 :root {
   --lime: #c6ff00;
-  --body: #1b1f1a;
-  --body-dark: #0f120e;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh; /* on phones, the height without the browser's address bar */
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 18px;
-  overflow: hidden;
+  gap: 22px;
+  padding: 24px 16px;
+  overflow-x: hidden;
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #e6f2d0;
   background:
@@ -45,270 +53,322 @@ body::before {
   width: 520px;
   height: 520px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(198, 255, 0, 0.16), transparent 65%);
+  background: radial-gradient(circle, rgba(198, 255, 0, 0.14), transparent 65%);
   pointer-events: none;
 }
 
 .hint {
   margin: 0;
   font-size: 13px;
+  line-height: 1.6;
   letter-spacing: 2px;
+  text-align: center;
   text-transform: uppercase;
   color: #5f6b55;
   z-index: 1;
 }
 
 /* ---------- the 3D setup ---------- */
-.scene {
-  perspective: 1300px;
+
+/* The calculator is designed at 340 × 560px. On a small screen app.js sets
+   --s below 1 (e.g. 0.8), and the stage takes up exactly that much less room,
+   so nothing spills off the edge. On a computer --s stays 1. */
+.stage {
+  --s: 1;
   position: relative;
+  width: calc(340px * var(--s));
+  height: calc(560px * var(--s));
   z-index: 1;
 }
 
-.floater {
-  transform-style: preserve-3d;
-  animation: sway 7s ease-in-out infinite;
-}
-.floater.tracking { animation: bob 4s ease-in-out infinite; }
-
-@keyframes sway {
-  0%, 100% { transform: translateY(0) rotateY(-9deg); }
-  50%      { transform: translateY(-12px) rotateY(9deg); }
-}
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-10px); }
-}
-
-.floater.shake { animation: shake 0.45s; }
-@keyframes shake {
-  20%, 60% { transform: translateX(-14px) rotateZ(-2deg); }
-  40%, 80% { transform: translateX(14px) rotateZ(2deg); }
-}
-
-.calc {
-  --rx: 12deg;
-  --ry: 0deg;
-  --glare-x: 50%;
-  --glare-y: 30%;
-  position: relative;
+.scene {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 340px;
   height: 560px;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.25s ease-out;
+  perspective: 1300px;
+  transform: scale(var(--s));
+  transform-origin: top left;
 }
+
+/* Smoothness: every moving part below only ever changes "transform".
+   The browser hands those to the graphics card, so nothing gets redrawn
+   while it moves. will-change tells the browser to set that up in advance. */
+.floater, .shaker, .calc {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* a slow idle sway that never stops, so there's never a jump */
+.floater { animation: sway 8s ease-in-out infinite; }
+@keyframes sway {
+  0%, 100% { transform: translateY(0) rotateY(-7deg); }
+  50%      { transform: translateY(-10px) rotateY(7deg); }
+}
+
+.shaker.shake { animation: shake 0.45s ease-in-out; }
+@keyframes shake {
+  20%, 60% { transform: translateX(-12px) rotateZ(-2deg); }
+  40%, 80% { transform: translateX(12px) rotateZ(2deg); }
+}
+
+.calc { transform: rotateX(12deg); } /* app.js takes over from here */
 
 /* the slices made in app.js */
 .body-layers, .slice {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
+  transform-style: preserve-3d; /* keeps the layers truly BEHIND the face */
+  pointer-events: none;         /* they're only for looks: clicks go to the keys */
 }
 .slice {
-  border-radius: 34px;
-  background: linear-gradient(160deg, #2a3127, #0c0f0b);
-  border: 1px solid #39432f;
+  border-radius: 30px;
+  border: 1px solid #333a2e;
 }
 
 /* the shadow on the floor */
 .shadow {
   position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: -50px;
-  height: 40px;
+  left: 12%;
+  right: 12%;
+  bottom: -46px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.75);
-  filter: blur(18px);
-  z-index: -1;
-  animation: shadow 4s ease-in-out infinite;
+  background: rgba(0, 0, 0, 0.8);
+  filter: blur(16px);
+  will-change: transform;
+  animation: shadow 8s ease-in-out infinite;
 }
-@keyframes shadow { 50% { transform: scale(0.88); opacity: 0.6; } }
+@keyframes shadow { 50% { transform: scale(0.88); opacity: 0.65; } }
 
 /* ---------- front face ---------- */
 .face {
   position: absolute;
   inset: 0;
-  padding: 26px 24px 24px;
-  border-radius: 34px;
-  transform-style: preserve-3d;
+  padding: 22px 22px 22px;
+  border-radius: 30px;
+  transform-style: preserve-3d; /* never add overflow: hidden here, it flattens the 3D keys */
   background:
-    radial-gradient(circle at 20% 0%, #2d3529, transparent 55%),
-    linear-gradient(165deg, #232822, #151914 60%, #0f120e);
-  border: 1px solid #3c4733;
+    radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.07), transparent 50%),
+    linear-gradient(170deg, #2a2e28 0%, #1b1e1a 45%, #121411 100%);
+  border: 1px solid #454d3e;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 6px rgba(0, 0, 0, 0.12);
 }
 
-/* light reflection that slides around as it tilts */
-.glare {
+/* soft light reflection. It's painted once, then only slid around with transform.
+   It lives in its own clipped box so it can't spill past the rounded corners. */
+.glare-clip {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at var(--glare-x) var(--glare-y), rgba(255, 255, 255, 0.10), transparent 45%);
+  overflow: hidden;
   pointer-events: none;
-  transform: translateZ(30px);
+}
+.glare {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.09), transparent 30%);
+  pointer-events: none;
+  will-change: transform;
 }
 
+/* ---------- brand + solar panel ---------- */
 .top-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+  align-items: flex-start;
+  height: 42px;
+  margin-bottom: 14px;
 }
-.brand { display: grid; line-height: 1.1; }
-.logo {
-  font-weight: 900;
-  font-size: 20px;
-  letter-spacing: 3px;
-  font-style: italic;
-  color: var(--lime);
-  text-shadow: 0 0 12px rgba(198, 255, 0, 0.4);
+.brand { display: grid; gap: 3px; }
+.maker {
+  font: 700 italic 7px/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 4px;
+  background: linear-gradient(180deg, #ffffff, #b9c2b0 55%, #ffffff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
 }
-.model { font-size: 9px; letter-spacing: 1.6px; color: #6f7c64; white-space: nowrap; }
-.model b { color: #a9b89a; font-weight: 700; }
+.model {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #7f8b74;
+  white-space: nowrap;
+}
+.model b { color: var(--lime); letter-spacing: 1px; }
 
+.power { display: grid; justify-items: end; gap: 4px; }
+.power span { font-size: 6.5px; letter-spacing: 1.5px; color: #6c7762; }
 .solar {
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 5px;
-  background: #0a0c09;
-  box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  background: #050505;
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .solar i {
-  width: 22px;
-  height: 18px;
-  border-radius: 2px;
-  background: linear-gradient(135deg, #3b2d1d, #1c140c 60%, #463420);
+  width: 23px;
+  height: 17px;
+  border-radius: 1px;
+  /* thin silver lines over dark crystal: what real solar cells look like */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 5px, rgba(190, 170, 150, 0.18) 5px 6px),
+    linear-gradient(135deg, #3a2a20 0%, #1a110c 45%, #4a3628 52%, #1d140e 60%, #2c1f17 100%);
 }
 
 /* ---------- screen ---------- */
-.screen {
-  height: 118px;
-  padding: 14px 18px;
-  margin-bottom: 22px;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-end;
-  background:
-    repeating-linear-gradient(0deg, rgba(198, 255, 0, 0.03) 0 2px, transparent 2px 4px),
-    linear-gradient(#050805, #0b1206);
+.bezel {
+  padding: 9px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: linear-gradient(#0a0b09, #151813);
   box-shadow:
-    inset 0 4px 14px rgba(0, 0, 0, 0.9),
-    inset 0 0 0 2px #070907,
-    0 1px 0 rgba(255, 255, 255, 0.08);
-  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
-  overflow: hidden;
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.09);
 }
+
+.lcd {
+  position: relative;
+  height: 96px;
+  padding: 8px 12px 8px;
+  border-radius: 7px;
+  overflow: hidden;
+  /* the grey-green of a real liquid-crystal display */
+  background: linear-gradient(180deg, #9aa88a 0%, #b6c3a2 40%, #c1cdac 100%);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  color: #141a10;
+}
+/* the glass in front of the display */
+.lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 38%, transparent 40%);
+  pointer-events: none;
+}
+
+.lcd-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 16px;
+  font: 700 12px/1 Consolas, "Courier New", monospace;
+}
+.flag { min-width: 10px; font-size: 13px; opacity: 0.85; }
+#flag-error { opacity: 0; }
+#flag-error.on { opacity: 0.85; }
 .history {
-  min-height: 20px;
-  font-size: 15px;
-  color: #7f9a3c;
+  margin-left: auto;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.digits {
+  position: relative;
+  height: 62px;
+  margin-top: 4px;
+  font-family: "DSEG7", Consolas, monospace;
+  font-size: 40px;
+  line-height: 62px;
+  text-align: right;
+  white-space: nowrap;
+}
+/* unlit segments: every real LCD shows faint "8"s behind the numbers */
+.ghost {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: rgba(20, 26, 16, 0.07);
 }
 .display {
-  font-size: 48px;
-  font-weight: 700;
-  color: var(--lime);
-  text-shadow: 0 0 10px rgba(198, 255, 0, 0.55), 0 0 28px rgba(198, 255, 0, 0.25);
-  white-space: nowrap;
-  transition: font-size 0.15s;
-}
-.display.error {
-  color: #ff5a5a;
-  text-shadow: 0 0 12px rgba(255, 90, 90, 0.6);
-  font-size: 34px !important;
+  position: absolute; /* same spot as the ghost 8s, so they line up at any size */
+  top: 0;
+  right: 0;
+  color: #141a10;
+  text-shadow: 1px 2px 0 rgba(20, 26, 16, 0.12); /* the little shadow real LCD digits cast */
 }
 
 /* ---------- keys ---------- */
 .keys {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 13px;
+  gap: 12px 13px;
   transform-style: preserve-3d;
 }
 
 .key {
-  --top: #2b3128;
+  --top: #2f342c;
   --side: #0b0d0a;
-  --ink: #e9f1df;
-  height: 56px;
+  --ink: #edf2e6;
+  position: relative;
+  height: 52px;
   border: none;
-  border-radius: 14px;
+  border-radius: 11px;
   font: 600 22px "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   cursor: pointer;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--top), #fff 10%), var(--top));
-  /* the solid "side" of the key, plus its shadow on the body */
+  /* a slightly dished top, lighter at the top edge like real plastic keys */
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.22), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--top), #fff 14%), var(--top) 45%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 6px 0 var(--side),
-    0 9px 14px rgba(0, 0, 0, 0.55);
-  transform: translateZ(14px);
-  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 5px 0 var(--side),
+    0 8px 12px rgba(0, 0, 0, 0.5);
+  transform: translateZ(12px);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
   user-select: none;
+  touch-action: manipulation; /* stops phones zooming in when you tap a key twice quickly */
   -webkit-tap-highlight-color: transparent;
 }
-.key:hover { filter: brightness(1.15); }
+.key:hover { filter: brightness(1.12); }
 
 /* pushed down: the key sinks and its side gets shorter */
 .key:active, .key.pressed {
-  transform: translateZ(6px) translateY(5px);
+  transform: translateZ(6px) translateY(4px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 2px 4px rgba(0, 0, 0, 0.3),
     0 1px 0 var(--side),
-    0 2px 5px rgba(0, 0, 0, 0.6);
+    0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
-.key.func   { --top: #3a4234; --ink: #c9d8b8; }
-.key.danger { --top: #c8402f; --side: #5e1a12; --ink: #fff; }
-.key.op     { --top: #344a06; --side: #121a01; --ink: var(--lime); font-size: 26px; }
-.key.op.active {
-  --top: #4d6d08;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 6px 0 var(--side),
-    0 0 18px rgba(198, 255, 0, 0.45);
-}
+.key.func   { --top: #454c40; --ink: #d3dec6; }
+.key.danger { --top: #c63c2c; --side: #5a160e; --ink: #fff; }
+.key.op     { --top: #39500a; --side: #121a01; --ink: var(--lime); font-size: 26px; }
+.key.op.active { --top: #557a0c; }
 .key.equals {
   --top: var(--lime);
-  --side: #5b7500;
+  --side: #587200;
   --ink: #0c1100;
   font-size: 28px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 6px 0 var(--side),
-    0 8px 26px rgba(198, 255, 0, 0.35);
 }
 .key.wide { grid-column: span 2; }
 
-/* ---------- credit ---------- */
-.credit {
-  position: fixed;
-  bottom: 18px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: #8b9780;
-  z-index: 2;
+/* ---------- phones ---------- */
+@media (max-width: 480px) {
+  body { gap: 16px; padding: 20px 12px; }
+  .hint { font-size: 11px; letter-spacing: 1.2px; max-width: 300px; }
+  .glow { width: 340px; height: 340px; }
 }
-.credit a {
-  color: var(--lime);
-  font-weight: 700;
-  text-decoration: none;
-  text-shadow: 0 0 10px rgba(198, 255, 0, 0.4);
-}
-.credit a:hover { text-decoration: underline; }
-.heart { color: #ff5a5a; display: inline-block; animation: beat 1.2s ease-in-out infinite; }
-@keyframes beat { 15% { transform: scale(1.3); } 30% { transform: scale(1); } }
 
-/* small screens: scale the whole thing down */
-@media (max-width: 420px), (max-height: 680px) {
-  .scene { transform: scale(0.82); }
+/* people who switch off animations in their system settings get a still calculator */
+@media (prefers-reduced-motion: reduce) {
+  .floater, .shadow, .shaker.shake { animation: none; }
 }

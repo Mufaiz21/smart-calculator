@@ -3,74 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Calculator · MX-21</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Smart Calculator · MX-21 by Mufaiz</title>
+  <meta name="description" content="A 3D calculator you can almost pick up. Built with plain HTML, CSS and JavaScript by Mufaiz." />
+  <meta name="theme-color" content="#0b0e09" />
+
+  <!-- tab icon: an emoji drawn as a tiny SVG, so no image file is needed -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>" />
+
+  <!-- what WhatsApp / LinkedIn / Discord show when someone shares the link -->
+  <meta property="og:title" content="MX-21 Smart Calculator by Mufaiz" />
+  <meta property="og:description" content="A 3D calculator you can almost pick up." />
+  <meta property="og:image" content="https://mufaiz21.github.io/smart-calculator/screenshots/preview.png" />
+  <meta property="og:url" content="https://mufaiz21.github.io/smart-calculator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- load the LCD font early so the digits never flash in the wrong font -->
+  <link rel="preload" href="fonts/DSEG7Classic-BoldItalic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="glow"></div>
 
-  <div class="scene" id="scene">
-    <div class="floater" id="floater">
-      <div class="calc" id="calc">
-        <!-- app.js stacks thin layers back here to give the body real thickness -->
-        <div class="body-layers" id="layers"></div>
+  <!-- the stage shrinks on small screens; app.js works out by how much -->
+  <div class="stage" id="stage">
+    <div class="scene">
+      <div class="floater">                       <!-- gentle idle sway (CSS) -->
+        <div class="shaker" id="shaker">          <!-- shakes on errors -->
+          <div class="calc" id="calc">            <!-- tilts toward the mouse (JS) -->
 
-        <div class="face">
-          <div class="glare"></div>
+            <!-- app.js stacks thin layers back here to give the body real thickness -->
+            <div class="body-layers" id="layers"></div>
 
-          <div class="top-row">
-            <div class="brand">
-              <span class="logo">MX-21</span>
-              <span class="model">SMART CALCULATOR · BY <b>MUFAIZ</b></span>
+            <div class="face">
+              <div class="glare-clip"><div class="glare" id="glare"></div></div>
+
+              <div class="top-row">
+                <div class="brand">
+                  <span class="maker">MUFAIZ</span>
+                  <span class="model"><b>MX-21</b> SMART CALCULATOR</span>
+                </div>
+                <div class="power">
+                  <div class="solar"><i></i><i></i><i></i><i></i></div>
+                  <span>TWO WAY POWER</span>
+                </div>
+              </div>
+
+              <div class="bezel">
+                <div class="lcd">
+                  <div class="lcd-top">
+                    <span class="flag" id="flag-op"></span>
+                    <span class="flag" id="flag-error">E</span>
+                    <span class="history" id="history"></span>
+                  </div>
+                  <div class="digits">
+                    <span class="ghost" aria-hidden="true"></span>
+                    <span class="display" id="display">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="keys" id="keys">
+                <button data-key="AC" class="key danger">AC</button>
+                <button data-key="DEL" class="key func">⌫</button>
+                <button data-key="NEG" class="key func">±</button>
+                <button data-key="/" class="key op">÷</button>
+
+                <button data-key="7" class="key">7</button>
+                <button data-key="8" class="key">8</button>
+                <button data-key="9" class="key">9</button>
+                <button data-key="*" class="key op">×</button>
+
+                <button data-key="4" class="key">4</button>
+                <button data-key="5" class="key">5</button>
+                <button data-key="6" class="key">6</button>
+                <button data-key="-" class="key op">−</button>
+
+                <button data-key="1" class="key">1</button>
+                <button data-key="2" class="key">2</button>
+                <button data-key="3" class="key">3</button>
+                <button data-key="+" class="key op">+</button>
+
+                <button data-key="0" class="key wide">0</button>
+                <button data-key="." class="key">.</button>
+                <button data-key="=" class="key equals">=</button>
+              </div>
             </div>
-            <div class="solar"><i></i><i></i><i></i><i></i></div>
-          </div>
 
-          <div class="screen">
-            <div class="history" id="history">&nbsp;</div>
-            <div class="display" id="display">0</div>
-          </div>
-
-          <div class="keys" id="keys">
-            <button data-key="AC" class="key danger">AC</button>
-            <button data-key="DEL" class="key func">⌫</button>
-            <button data-key="NEG" class="key func">±</button>
-            <button data-key="/" class="key op">÷</button>
-
-            <button data-key="7" class="key">7</button>
-            <button data-key="8" class="key">8</button>
-            <button data-key="9" class="key">9</button>
-            <button data-key="*" class="key op">×</button>
-
-            <button data-key="4" class="key">4</button>
-            <button data-key="5" class="key">5</button>
-            <button data-key="6" class="key">6</button>
-            <button data-key="-" class="key op">−</button>
-
-            <button data-key="1" class="key">1</button>
-            <button data-key="2" class="key">2</button>
-            <button data-key="3" class="key">3</button>
-            <button data-key="+" class="key op">+</button>
-
-            <button data-key="0" class="key wide">0</button>
-            <button data-key="." class="key">.</button>
-            <button data-key="=" class="key equals">=</button>
           </div>
         </div>
       </div>
+      <div class="shadow"></div>
     </div>
-    <div class="shadow"></div>
   </div>
 
-  <p class="hint">move your mouse to tilt it · your keyboard works too</p>
+  <p class="hint" id="hint">move your mouse around it to tilt · your keyboard works too</p>
 
-  <footer class="credit">
-    Made with <span class="heart">♥</span> by
-    <a href="https://github.com/Mufaiz21" target="_blank" rel="noopener">Mufaiz</a>
-  </footer>
-
-  <script src="calculator.js"></script>
-  <script src="keypad.js"></script>
-  <script src="app.js"></script>
+  <script src="calculator.js?v=3"></script>
+  <script src="keypad.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

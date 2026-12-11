@@ -61,10 +61,11 @@ function pressKey(current, key) {
   // work on a copy so the old state is never changed by accident
   let state = { ...current };
 
-  // after an error, only AC or a new number makes sense
+  // after an error, any key clears it, so the calculator never feels stuck.
+  // A digit also starts the new number straight away.
   if (state.error) {
-    if (key === "AC" || /^[0-9.]$/.test(key)) state = newState();
-    else return state;
+    state = newState();
+    if (!/^[0-9.]$/.test(key)) return state;
   }
 
   // ---- digits ----
