@@ -101,6 +101,20 @@ smart-calculator/
 
 - 7-segment digits: [DSEG font](https://github.com/keshikan/DSEG) by keshikan (SIL Open Font License 1.1)
 
+
+
+
+## 🗺️ Roadmap
+
+- [x] Four operations with input validation
+- [x] 3D body, LCD screen and keyboard support
+- [ ] Percentage (%) and square root (√) keys
+- [ ] Calculation history you can scroll through
+- [ ] Light / dark colour themes
+
+
+
+
 ## 📚 What I learned building this
 
 - **Variables:** tracking the calculator's state (the number on screen, the stored number, the chosen operator)
@@ -114,7 +128,7 @@ smart-calculator/
 
 <div align="center">
 
-Made with ♥ by **[Mufaiz](https://github.com/Mufaiz21)**
+Made by **[Mufaiz](https://github.com/Mufaiz21)**
 
 If you liked it, a ⭐ would make my day!
 
