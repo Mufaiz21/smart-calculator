@@ -62,6 +62,27 @@ Most beginner calculators are a grid of flat buttons. I wanted this one to feel 
 | `Backspace` | Delete the last digit |
 | `Esc` or `Delete` | Clear everything (AC) |
 
+## 🛠️ Technologies used
+
+| Technology | What I used it for |
+|---|---|
+| **HTML5** | The structure: the calculator body, screen and 19 keys |
+| **CSS3** | The look: 3D transforms, the LCD screen, key press animations |
+| **JavaScript** | The logic: calculations, validation, keyboard support, mouse tilt |
+| **Node.js** | Running the 28 automated tests and the terminal version |
+| **Git & GitHub** | Version control: saving every change and storing the code online |
+| **GitHub Pages** | Free hosting: publishes the live demo on every push |
+
+## 📸 Screenshots
+
+<div align="center">
+
+| Desktop | Phone |
+|:-:|:-:|
+| <img src="./screenshots/preview.png" alt="Calculator on a desktop" width="520"/> | <img src="./screenshots/mobile.png" alt="Calculator on a phone" width="220"/> |
+
+</div>
+
 ## 🚀 Run it yourself
 
 No installs needed for the web version:
@@ -126,9 +147,15 @@ smart-calculator/
 
 ---
 
-<div align="center">
+## 👤 Author
 
-Made by **[Mufaiz](https://github.com/Mufaiz21)**
+**Mufaiz Ul Islam**
+
+- GitHub: [@Mufaiz21](https://github.com/Mufaiz21)
+
+I'm learning by building real projects and publishing them. Feedback and suggestions are welcome: open an [issue](https://github.com/Mufaiz21/smart-calculator/issues).
+
+<div align="center">
 
 If you liked it, a ⭐ would make my day!
 
